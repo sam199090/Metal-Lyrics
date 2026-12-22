@@ -15,12 +15,27 @@ interface NativePipLyricsModule {
   stopPiP(): void;
 }
 
+export type PipDebugStatus =
+  | 'missing-native-module'
+  | 'unsupported-by-ios'
+  | 'ready';
+
 function getNativeModule(): NativePipLyricsModule | null {
   if (Platform.OS !== 'ios') return null;
   try {
     return requireNativeModule<NativePipLyricsModule>('PipLyrics');
   } catch {
     return null;
+  }
+}
+
+export function getPipDebugStatus(): PipDebugStatus {
+  if (Platform.OS !== 'ios') return 'unsupported-by-ios';
+  try {
+    const mod = requireNativeModule<NativePipLyricsModule>('PipLyrics');
+    return mod?.isSupported?.() ? 'ready' : 'unsupported-by-ios';
+  } catch {
+    return 'missing-native-module';
   }
 }
 

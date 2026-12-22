@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
+import { PipLyrics, getPipDebugStatus } from "./modules/pip-lyrics";
 import {
   SafeAreaView,
   View,
@@ -113,26 +114,27 @@ export default function App() {
   }, [isPipActive, currentLine, nextLine, trackTitle, offsetSec]);
 
   async function handleStartPiP() {
-    setError("");
-    try {
-      if (!PipLyrics.isSupported()) {
-        setError("PiP is not supported on this device/build.");
-        return;
-      }
-      const started = await PipLyrics.startPiP({
-        currentLine,
-        nextLine,
-        title: trackTitle || "Metal-Lyrics",
-        offsetSec,
-      });
-      setIsPipActive(Boolean(started));
-      if (!started) {
-        setError("Could not start PiP window.");
-      }
-    } catch (err) {
-      setError(err?.message || "Failed to start PiP.");
+  setError("");
+  try {
+    const status = getPipDebugStatus();
+    if (status !== "ready") {
+      setError(`PiP debug status: ${status}`);
+      return;
     }
+    const started = await PipLyrics.startPiP({
+      currentLine,
+      nextLine,
+      title: trackTitle || "Metal-Lyrics",
+      offsetSec,
+    });
+    setIsPipActive(Boolean(started));
+    if (!started) {
+      setError("Could not start PiP window.");
+    }
+  } catch (err) {
+    setError(err?.message || "Failed to start PiP.");
   }
+}
 
   function handleStopPiP() {
     try {
