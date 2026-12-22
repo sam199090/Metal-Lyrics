@@ -144,46 +144,55 @@ export default function App() {
   }
 
   async function fetchLyrics() {
-    if (!artist.trim() || !track.trim()) {
-      setError("Please enter both artist and track name.");
-      return;
-    }
-
-    setLoading(true);
-    setError("");
-    setIsPlaying(false);
-    setCurrentTime(0);
-
-    try {
-      const url = `https://lrclib.net/api/get?artist_name=${encodeURIComponent(
-        artist.trim()
-      )}&track_name=${encodeURIComponent(track.trim())}`;
-
-      const response = await fetch(url);
-      if (!response.ok) {
-        throw new Error("Lyrics not found.");
-      }
-
-      const data = await response.json();
-      const parsed = parseLrc(data.syncedLyrics);
-
-      if (parsed.length > 0) {
-        setSyncedLines(parsed);
-        setPlainLyrics("");
-      } else if (data.plainLyrics) {
-        setSyncedLines([]);
-        setPlainLyrics(data.plainLyrics);
-      } else {
-        throw new Error("No lyrics available for this track.");
-      }
-    } catch (err) {
-      setSyncedLines([]);
-      setPlainLyrics("");
-      setError(err.message || "Failed to fetch lyrics.");
-    } finally {
-      setLoading(false);
-    }
+  if (!artist.trim() || !track.trim()) {
+    setError("Please enter both artist and track name.");
+    return;
   }
+
+  setLoading(true);
+  setError("");
+  setIsPlaying(false);
+  setCurrentTime(0);
+
+  try {
+    const query = `${artist.trim()} ${track.trim()}`;
+    const url = `https://lrclib.net/api/search?q=${encodeURIComponent(query)}`;
+
+    const response = await fetch(url);
+    if (!response.ok) {
+      throw new Error("Search failed.");
+    }
+
+    const results = await response.json();
+    if (!Array.isArray(results) || results.length === 0) {
+      throw new Error("Lyrics not found on LRCLIB.");
+    }
+
+    // نختار أول نتيجة تحتوي على كلمات متزامنة، وإلا نأخذ أول نتيجة متوفرة
+    const best =
+      results.find((item) => item.syncedLyrics) ||
+      results.find((item) => item.plainLyrics) ||
+      results[0];
+
+    const parsed = parseLrc(best.syncedLyrics);
+
+    if (parsed.length > 0) {
+      setSyncedLines(parsed);
+      setPlainLyrics("");
+    } else if (best.plainLyrics) {
+      setSyncedLines([]);
+      setPlainLyrics(best.plainLyrics);
+    } else {
+      throw new Error("No lyrics available for this track.");
+    }
+  } catch (err) {
+    setSyncedLines([]);
+    setPlainLyrics("");
+    setError(err.message || "Failed to fetch lyrics.");
+  } finally {
+    setLoading(false);
+  }
+}
 
   return (
     <SafeAreaView style={styles.container}>
