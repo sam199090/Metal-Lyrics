@@ -15,23 +15,29 @@ interface NativePipLyricsModule {
   stopPiP(): void;
 }
 
-const NativeModule =
-  Platform.OS === 'ios'
-    ? requireNativeModule<NativePipLyricsModule>('PipLyrics')
-    : null;
+function getNativeModule(): NativePipLyricsModule | null {
+  if (Platform.OS !== 'ios') return null;
+  try {
+    return requireNativeModule<NativePipLyricsModule>('PipLyrics');
+  } catch {
+    return null;
+  }
+}
 
 export const PipLyrics = {
   isSupported(): boolean {
-    return Platform.OS === 'ios' && Boolean(NativeModule?.isSupported?.());
+    const mod = getNativeModule();
+    return Boolean(mod?.isSupported?.());
   },
   async startPiP(payload: LyricsPayload): Promise<boolean> {
-    if (!NativeModule) return false;
-    return await NativeModule.startPiP(payload);
+    const mod = getNativeModule();
+    if (!mod) return false;
+    return await mod.startPiP(payload);
   },
   updateLyrics(payload: LyricsPayload): void {
-    NativeModule?.updateLyrics(payload);
+    getNativeModule()?.updateLyrics(payload);
   },
   stopPiP(): void {
-    NativeModule?.stopPiP();
+    getNativeModule()?.stopPiP();
   },
 };
