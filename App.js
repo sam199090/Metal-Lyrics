@@ -11,8 +11,7 @@ import {
   StyleSheet,
   StatusBar,
 } from "react-native";
-import { PipLyrics } from "./modules/pip-lyrics";
-
+ 
 function parseLrc(lrcText) {
   if (!lrcText) return [];
   const lines = lrcText.split(/\r?\n/);
