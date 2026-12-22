@@ -1,34 +1,38 @@
 {
-  "expo": {
-    "name": "Metal-Lyrics",
-    "slug": "Metal-Lyrics",
-    "version": "1.0.0",
-    "orientation": "portrait",
-    "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
-    "ios": {
-      "supportsTablet": true,
-      "bundleIdentifier": "yes",
-      "infoPlist": {
-        "ITSAppUsesNonExemptEncryption": false
-      }
-    },
-    "android": {
-      "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
-        "foregroundImage": "./assets/android-icon-foreground.png",
-        "backgroundImage": "./assets/android-icon-background.png",
-        "monochromeImage": "./assets/android-icon-monochrome.png"
-      },
-      "predictiveBackGestureEnabled": false
-    },
-    "web": {
-      "favicon": "./assets/favicon.png"
-    },
-    "extra": {
-      "eas": {
-        "projectId": "92f32df5-adaa-4c32-8e9a-c1665b394a70"
-      }
-    }
+"expo": {
+"name": "Metal-Lyrics",
+"slug": "Metal-Lyrics",
+"version": "1.0.0",
+"orientation": "portrait",
+"icon": "./assets/icon.png",
+"userInterfaceStyle": "light",
+"ios": {
+  "supportsTablet": true,
+  "bundleIdentifier": "com.sam199090.metallyrics",
+  "infoPlist": {
+    "ITSAppUsesNonExemptEncryption": false,
+    "UIBackgroundModes": [
+      "audio",
+      "fetch"
+    ]
   }
+},
+"android": {
+  "adaptiveIcon": {
+    "backgroundColor": "#E6F4FE",
+    "foregroundImage": "./assets/android-icon-foreground.png",
+    "backgroundImage": "./assets/android-icon-background.png",
+    "monochromeImage": "./assets/android-icon-monochrome.png"
+  },
+  "predictiveBackGestureEnabled": false
+},
+"web": {
+  "favicon": "./assets/favicon.png"
+},
+"extra": {
+  "eas": {
+    "projectId": "92f32df5-adaa-4c32-8e9a-c1665b394a70"
+  }
+}
+}
 }
