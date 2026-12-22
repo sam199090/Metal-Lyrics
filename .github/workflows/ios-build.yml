@@ -1,4 +1,4 @@
-﻿name: Build Unsigned iOS IPA
+name: Build Unsigned iOS IPA
 
 on:
   workflow_dispatch:
@@ -8,6 +8,7 @@ on:
 jobs:
   build-ios:
     runs-on: macos-latest
+    timeout-minutes: 45
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -16,21 +17,22 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 20
+          cache: npm
 
       - name: Install dependencies
-        run: npm install
+        run: npm ci
 
       - name: Generate iOS native project (Expo Prebuild)
-        run: npx expo prebuild --platform ios --non-interactive
+        run: npx expo prebuild --platform ios --non-interactive --clean
 
       - name: Install CocoaPods
-        run: |
-          cd ios
-          pod install
+        working-directory: ios
+        run: pod install --repo-update
 
       - name: Build unsigned .app
+        working-directory: ios
         run: |
-          cd ios
+          set -o pipefail
           xcodebuild \
             -workspace *.xcworkspace \
             -scheme MetalLyrics \
@@ -45,7 +47,7 @@ jobs:
       - name: Package into unsigned IPA
         run: |
           mkdir -p Payload
-          cp -r ios/build/Build/Products/Release-iphoneos/*.app Payload/
+          cp -R ios/build/Build/Products/Release-iphoneos/*.app Payload/
           zip -r Metal-Lyrics-unsigned.ipa Payload
 
       - name: Upload IPA artifact
@@ -53,5 +55,3 @@ jobs:
         with:
           name: Metal-Lyrics-unsigned-ipa
           path: Metal-Lyrics-unsigned.ipa
-
-
