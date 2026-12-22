@@ -10,6 +10,7 @@ import {
   StyleSheet,
   StatusBar,
 } from "react-native";
+import { PipLyrics } from "./modules/pip-lyrics";
 
 function parseLrc(lrcText) {
   if (!lrcText) return [];
@@ -50,6 +51,8 @@ export default function App() {
 
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
+  const [offsetSec, setOffsetSec] = useState(0);
+  const [isPipActive, setIsPipActive] = useState(false);
   const scrollRef = useRef(null);
 
   useEffect(() => {
@@ -60,14 +63,26 @@ export default function App() {
     return () => clearInterval(timer);
   }, [isPlaying]);
 
+  const effectiveTime = Math.max(0, currentTime + offsetSec);
+
   let activeIndex = -1;
   for (let i = 0; i < syncedLines.length; i++) {
-    if (currentTime >= syncedLines[i].time) {
+    if (effectiveTime >= syncedLines[i].time) {
       activeIndex = i;
     } else {
       break;
     }
   }
+
+  const currentLine =
+    activeIndex >= 0
+      ? syncedLines[activeIndex].text
+      : syncedLines[0]?.text || plainLyrics.split("\n")[0] || "";
+  const nextLine =
+    activeIndex >= 0 && activeIndex + 1 < syncedLines.length
+      ? syncedLines[activeIndex + 1].text
+      : "";
+  const trackTitle = `${artist.trim()} - ${track.trim()}`.trim();
 
   function jumpToFirstLine() {
     if (syncedLines.length > 0) {
@@ -82,6 +97,50 @@ export default function App() {
       animated: true,
     });
   }, [activeIndex]);
+
+  useEffect(() => {
+    if (!isPipActive) return;
+    try {
+      PipLyrics.updateLyrics({
+        currentLine,
+        nextLine,
+        title: trackTitle || "Metal-Lyrics",
+        offsetSec,
+      });
+    } catch {
+      // تجاهل إذا لم تُحمّل الوحدة بعد
+    }
+  }, [isPipActive, currentLine, nextLine, trackTitle, offsetSec]);
+
+  async function handleStartPiP() {
+    setError("");
+    try {
+      if (!PipLyrics.isSupported()) {
+        setError("PiP is not supported on this device/build.");
+        return;
+      }
+      const started = await PipLyrics.startPiP({
+        currentLine,
+        nextLine,
+        title: trackTitle || "Metal-Lyrics",
+        offsetSec,
+      });
+      setIsPipActive(Boolean(started));
+      if (!started) {
+        setError("Could not start PiP window.");
+      }
+    } catch (err) {
+      setError(err?.message || "Failed to start PiP.");
+    }
+  }
+
+  function handleStopPiP() {
+    try {
+      PipLyrics.stopPiP();
+    } finally {
+      setIsPipActive(false);
+    }
+  }
 
   async function fetchLyrics() {
     if (!artist.trim() || !track.trim()) {
@@ -131,14 +190,24 @@ export default function App() {
 
       <View style={styles.header}>
         <Text style={styles.title}>Metal-Lyrics</Text>
-        <TouchableOpacity
-          style={styles.settingsButton}
-          onPress={() => setShowSettings((prev) => !prev)}
-        >
-          <Text style={styles.settingsButtonText}>
-            {showSettings ? "Hide" : "Settings"}
-          </Text>
-        </TouchableOpacity>
+        <View style={styles.row}>
+          <TouchableOpacity
+            style={[styles.pipButton, isPipActive && styles.pipButtonActive]}
+            onPress={isPipActive ? handleStopPiP : handleStartPiP}
+          >
+            <Text style={styles.buttonText}>
+              {isPipActive ? "Stop PiP" : "Start PiP"}
+            </Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={styles.settingsButton}
+            onPress={() => setShowSettings((prev) => !prev)}
+          >
+            <Text style={styles.settingsButtonText}>
+              {showSettings ? "Hide" : "Settings"}
+            </Text>
+          </TouchableOpacity>
+        </View>
       </View>
 
       {showSettings && (
@@ -183,16 +252,18 @@ export default function App() {
 
       {syncedLines.length > 0 && (
         <View style={styles.playerBar}>
-          <Text style={styles.timeText}>{formatTime(currentTime)}</Text>
+          <Text style={styles.timeText}>
+            {formatTime(currentTime)} ({offsetSec >= 0 ? `+${offsetSec}s` : `${offsetSec}s`})
+          </Text>
           <View style={styles.row}>
             <TouchableOpacity style={styles.smallButton} onPress={jumpToFirstLine}>
               <Text style={styles.buttonText}>Start</Text>
             </TouchableOpacity>
             <TouchableOpacity
               style={styles.smallButton}
-              onPress={() => setCurrentTime((t) => Math.max(0, t - 5))}
+              onPress={() => setOffsetSec((o) => +(o - 1).toFixed(1))}
             >
-              <Text style={styles.buttonText}>-5s</Text>
+              <Text style={styles.buttonText}>-1s</Text>
             </TouchableOpacity>
             <TouchableOpacity
               style={styles.playButton}
@@ -202,9 +273,9 @@ export default function App() {
             </TouchableOpacity>
             <TouchableOpacity
               style={styles.smallButton}
-              onPress={() => setCurrentTime((t) => t + 5)}
+              onPress={() => setOffsetSec((o) => +(o + 1).toFixed(1))}
             >
-              <Text style={styles.buttonText}>+5s</Text>
+              <Text style={styles.buttonText}>+1s</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -260,6 +331,18 @@ const styles = StyleSheet.create({
     borderBottomColor: "#222",
   },
   title: { color: "#f4f4f5", fontSize: 20, fontWeight: "700" },
+  pipButton: {
+    backgroundColor: "#27272a",
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 6,
+    borderWidth: 1,
+    borderColor: "#3f3f46",
+  },
+  pipButtonActive: {
+    backgroundColor: "#be123c",
+    borderColor: "#e11d48",
+  },
   settingsButton: {
     backgroundColor: "#1f1f24",
     paddingHorizontal: 12,
