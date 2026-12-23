@@ -1,38 +1,21 @@
 {
-"expo": {
-"name": "Metal-Lyrics",
-"slug": "Metal-Lyrics",
-"version": "1.0.0",
-"orientation": "portrait",
-"icon": "./assets/icon.png",
-"userInterfaceStyle": "light",
-"ios": {
-  "supportsTablet": true,
-  "bundleIdentifier": "com.sam199090.metallyrics",
-  "infoPlist": {
-    "ITSAppUsesNonExemptEncryption": false,
-    "UIBackgroundModes": [
-      "audio",
-      "fetch"
+  "expo": {
+    "name": "Metal-Lyrics",
+    "slug": "metal-lyrics",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.samer.metallyrics",
+      "infoPlist": {
+        "UIBackgroundModes": [
+          "audio"
+        ]
+      }
+    },
+    "plugins": [
+      "expo-font"
     ]
   }
-},
-"android": {
-  "adaptiveIcon": {
-    "backgroundColor": "#E6F4FE",
-    "foregroundImage": "./assets/android-icon-foreground.png",
-    "backgroundImage": "./assets/android-icon-background.png",
-    "monochromeImage": "./assets/android-icon-monochrome.png"
-  },
-  "predictiveBackGestureEnabled": false
-},
-"web": {
-  "favicon": "./assets/favicon.png"
-},
-"extra": {
-  "eas": {
-    "projectId": "92f32df5-adaa-4c32-8e9a-c1665b394a70"
-  }
-}
-}
 }
