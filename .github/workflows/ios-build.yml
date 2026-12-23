@@ -23,9 +23,10 @@ jobs:
         run: npm ci
 
       - name: Generate iOS native project (Expo Prebuild)
-     env:
-       CI: true
-     run: npx expo prebuild --platform ios --clean
+        env:
+          CI: true
+        run: npx expo prebuild --platform ios --clean
+
       - name: Install CocoaPods
         working-directory: ios
         run: pod install --repo-update
