@@ -44,7 +44,8 @@ jobs:
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" \
-            build
+            build | tee xcodebuild.log
+          grep -E "error:|BUILD FAILED" xcodebuild.log | head -n 30 || true
 
       - name: Package into unsigned IPA
         run: |
